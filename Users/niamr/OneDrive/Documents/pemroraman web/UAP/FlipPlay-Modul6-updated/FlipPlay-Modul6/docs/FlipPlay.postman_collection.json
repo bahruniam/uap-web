@@ -1,0 +1,35 @@
+{
+  "info": {
+    "_postman_id": "4d3f3ad2-8d1b-4a3d-a9e4-6d11b7a2c601",
+    "name": "FlipPlay API - Demo Modul 6",
+    "description": "Pengujian endpoint autentikasi, katalog media, Creator Studio, dan koleksi user. Atur baseUrl dan token setelah login.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "baseUrl", "value": "http://127.0.0.1:8000/api"},
+    {"key": "token", "value": ""},
+    {"key": "mediaId", "value": "1"},
+    {"key": "userId", "value": "1"}
+  ],
+  "item": [
+    {"name": "Auth", "item": [
+      {"name": "Register User", "request": {"method": "POST", "header": [{"key":"Accept","value":"application/json"},{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\n  \"name\": \"Demo User\",\n  \"email\": \"userbaru@example.com\",\n  \"password\": \"password123\"\n}","options":{"raw":{"language":"json"}}}, "url": {"raw":"{{baseUrl}}/auth/register","host":["{{baseUrl}}"],"path":["auth","register"]}}},
+      {"name": "Login Creator", "event": [{"listen":"test","script":{"exec":["if (pm.response.code === 200) {","  const json = pm.response.json();","  pm.collectionVariables.set('token', json.token);","}"]}}], "request": {"method":"POST","header":[{"key":"Accept","value":"application/json"},{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"email\": \"creator@flipplay.test\",\n  \"password\": \"password123\"\n}","options":{"raw":{"language":"json"}}},"url":{"raw":"{{baseUrl}}/auth/login","host":["{{baseUrl}}"],"path":["auth","login"]}}},
+      {"name":"Me","request":{"method":"GET","header":[{"key":"Accept","value":"application/json"},{"key":"Authorization","value":"Bearer {{token}}"}],"url":{"raw":"{{baseUrl}}/auth/me","host":["{{baseUrl}}"],"path":["auth","me"]}}},
+      {"name":"Logout","request":{"method":"POST","header":[{"key":"Accept","value":"application/json"},{"key":"Authorization","value":"Bearer {{token}}"}],"url":{"raw":"{{baseUrl}}/auth/logout","host":["{{baseUrl}}"],"path":["auth","logout"]}}}
+    ]},
+    {"name":"Media Public", "item":[
+      {"name":"List Media","request":{"method":"GET","header":[{"key":"Accept","value":"application/json"}],"url":{"raw":"{{baseUrl}}/media","host":["{{baseUrl}}"],"path":["media"]}}},
+      {"name":"Show Media","request":{"method":"GET","header":[{"key":"Accept","value":"application/json"}],"url":{"raw":"{{baseUrl}}/media/{{mediaId}}","host":["{{baseUrl}}"],"path":["media","{{mediaId}}"]}}}
+    ]},
+    {"name":"Creator Studio (Bearer Creator)","item":[
+      {"name":"Create Media (multipart)","request":{"method":"POST","header":[{"key":"Accept","value":"application/json"},{"key":"Authorization","value":"Bearer {{token}}"}],"body":{"mode":"formdata","formdata":[{"key":"title","value":"Contoh Anime Baru","type":"text"},{"key":"type","value":"series","type":"text"},{"key":"genre","value":"Fantasy","type":"text"},{"key":"year","value":"2026","type":"text"},{"key":"episodes","value":"12","type":"text"},{"key":"thumbnail","type":"file","src":""}]},"url":{"raw":"{{baseUrl}}/media","host":["{{baseUrl}}"],"path":["media"]}}},
+      {"name":"Update Media (multipart method spoofing)","request":{"method":"POST","header":[{"key":"Accept","value":"application/json"},{"key":"Authorization","value":"Bearer {{token}}"}],"body":{"mode":"formdata","formdata":[{"key":"_method","value":"PATCH","type":"text"},{"key":"title","value":"Judul Anime Diperbarui","type":"text"},{"key":"type","value":"series","type":"text"},{"key":"genre","value":"Adventure","type":"text"},{"key":"year","value":"2026","type":"text"}]},"url":{"raw":"{{baseUrl}}/media/{{mediaId}}","host":["{{baseUrl}}"],"path":["media","{{mediaId}}"]}}},
+      {"name":"Delete Media","request":{"method":"DELETE","header":[{"key":"Accept","value":"application/json"},{"key":"Authorization","value":"Bearer {{token}}"}],"url":{"raw":"{{baseUrl}}/media/{{mediaId}}","host":["{{baseUrl}}"],"path":["media","{{mediaId}}"]}}}
+    ]},
+    {"name":"User Collection (Bearer)","item":[
+      {"name":"Show User Collection","request":{"method":"GET","header":[{"key":"Accept","value":"application/json"},{"key":"Authorization","value":"Bearer {{token}}"}],"url":{"raw":"{{baseUrl}}/users/{{userId}}","host":["{{baseUrl}}"],"path":["users","{{userId}}"]}}},
+      {"name":"Add Media to Collection","request":{"method":"POST","header":[{"key":"Accept","value":"application/json"},{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"media_id\": {{mediaId}}\n}","options":{"raw":{"language":"json"}}},"url":{"raw":"{{baseUrl}}/users/{{userId}}/collection","host":["{{baseUrl}}"],"path":["users","{{userId}}","collection"]}}}
+    ]}
+  ]
+}
